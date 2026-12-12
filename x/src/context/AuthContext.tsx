@@ -191,24 +191,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         throw new Error("No email found in Google account");
       }
 
-      let userData;
-
-      try {
-        const res = await axiosInstance.get("/loggedinuser", {
-          params: { email: firebaseuser.email },
-        });
-        userData = res.data;
-      } catch (err: any) {
-        const newuser: any = {
-          username: firebaseuser.email.split("@")[0],
-          displayName: firebaseuser.displayName || "User",
-          avatar: firebaseuser.photoURL || "https://images.pexels.com/photos/1139743/pexels-photo-1139743.jpeg?auto=compress&cs=tinysrgb&w=400",
-          email: firebaseuser.email,
-        };
-
-        const registerRes = await axiosInstance.post("/register", newuser);
-        userData = registerRes.data;
-      }
+      // /register returns the existing user if the email is already
+      // in MongoDB, otherwise it creates a new one.
+      const newuser: any = {
+        username: firebaseuser.email.split("@")[0],
+        displayName: firebaseuser.displayName || "User",
+        avatar:
+          firebaseuser.photoURL ||
+          "https://images.pexels.com/photos/1139743/pexels-photo-1139743.jpeg?auto=compress&cs=tinysrgb&w=400",
+        email: firebaseuser.email,
+      };
+      const registerRes = await axiosInstance.post("/register", newuser);
+      const userData = registerRes.data;
 
       if (userData) {
         setUser(userData);
